@@ -174,4 +174,4 @@ MIT
 
 ## Author
 
-Michael Martello ([@MJAMIV](https://x.com/MJAMIV))
+[mjamiv](https://github.com/mjamiv)
