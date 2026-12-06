@@ -18,6 +18,7 @@ from __future__ import annotations
 import json
 from dataclasses import asdict
 from unittest.mock import MagicMock, patch
+from urllib.parse import urlparse
 
 import pytest
 
@@ -593,9 +594,10 @@ def _multi_api_side_effect(url: str, **kwargs):
     The second patch overwrites the first.  Instead, we use a single patch with
     a URL-discriminating side_effect so each API receives the correct response.
     """
-    if "nominatim" in url or "openstreetmap" in url:
+    hostname = urlparse(url).hostname or ""
+    if hostname in {"nominatim.openstreetmap.org", "openstreetmap.org"}:
         return _mock_response(NOMINATIM_RESPONSE_OK)
-    elif "earthquake.usgs.gov" in url or "designmaps" in url:
+    elif hostname == "earthquake.usgs.gov":
         return _mock_response(USGS_RESPONSE_OK)
     return _mock_response({})
 

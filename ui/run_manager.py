@@ -588,13 +588,16 @@ def get_artifact_path(run_id: str, filename: str) -> Optional[Path]:
     if run is None:
         return None
 
-    base = Path(run["output_dir"]).resolve()
-    candidate = (base / filename).resolve()
-
-    # Prevent path traversal outside the run output directory.
-    try:
-        candidate.relative_to(base)
-    except ValueError:
+    # Artifacts are top-level files created by the run manager. Select from the
+    # directory listing instead of constructing a path from request data.
+    if not filename or Path(filename).name != filename:
         return None
 
-    return candidate if candidate.exists() and candidate.is_file() else None
+    base = Path(run["output_dir"]).resolve()
+    if not base.is_dir():
+        return None
+
+    for candidate in base.iterdir():
+        if candidate.is_file() and candidate.name == filename:
+            return candidate.resolve()
+    return None
