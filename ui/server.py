@@ -147,7 +147,7 @@ def get_run_artifacts(run_id: str):
     return {"artifacts": artifacts}
 
 
-@app.get("/api/run/{run_id}/artifact/{filename:path}")
+@app.get("/api/run/{run_id}/artifact/{filename}")
 def get_artifact_file(run_id: str, filename: str):
     path = rm.get_artifact_path(run_id, filename)
     if path is None:
@@ -162,7 +162,7 @@ def get_artifact_file(run_id: str, filename: str):
     if filename.endswith(".md"):
         mime = "text/plain; charset=utf-8"
 
-    return FileResponse(str(path), media_type=mime, filename=filename)
+    return FileResponse(str(path), media_type=mime, filename=path.name)
 
 
 @app.get("/api/run/{run_id}/logs")
